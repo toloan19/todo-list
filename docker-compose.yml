@@ -1,0 +1,17 @@
+services:
+  todo-backend:
+    build: ./backend       
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  todo-frontend:
+    build: ./frontend     
+    ports:
+      - "8080:80"       
+    depends_on:
+      - todo-backend      
+    volumes:
+      - ./frontend/index.html:/usr/share/nginx/html/index.html

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>todo-list</title>
+    <style>
+        .todo-item {
+            display: flex;         
+            align-items: center;   
+            width: 300px;         
+            margin-bottom: 8px;    
+            padding: 3px;
+            border-bottom: 1px solid #ffffff;
+        }
+        .content {
+            flex-grow: 1;         
+            margin-left: 10px;    
+        }
+        button {
+            color: white;
+            background-color: red;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Todo List - Toloan</h2>
+    
+    <input id="inp" style="width: 280px;"> 
+    <button id="add-btn" onclick="add()" style="background-color: rgb(82, 82, 248);">Add</button>
+    <div id="box" style="margin-top: 20px;"></div>
+
+    <script>
+        const box = document.getElementById('box');
+
+        // Hàm Hiển thị (View) - Lấy dữ liệu từ Backend
+        function show() {
+            fetch('http://localhost:3000/todos')
+                .then(r => r.json())
+                .then(data => {
+                    box.innerHTML = ""; 
+                    data.forEach((item, i) => {
+                        box.innerHTML += `
+                            <div class="todo-item">
+                                <input type="checkbox" ${item.completed ? 'checked' : ''}>
+                                <span>${i + 1}.</span>
+                                <span class="content">${item.task}</span>
+                                <button onclick="del(${i})">Xoá</button>
+                            </div>
+                        `;
+                    });
+                });
+        }
+
+        // Hàm Thêm (Add) - Chia sẻ dữ liệu sang Backend
+        function add() {
+            const val = document.getElementById('inp').value;
+            if(!val) return; 
+
+            fetch('http://localhost:3000/todos', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ task: val }) 
+            }).then(() => {
+                document.getElementById('inp').value = ""; 
+                show(); 
+            });
+        }
+        function del(id) {
+            fetch(`http://localhost:3000/todos/${id}`, {
+             method: 'DELETE' 
+            }).then(() => {
+            show(); 
+        });
+}
+
+        show();
+    </script>
+</body>
+</html>
